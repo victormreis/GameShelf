@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { fetchGameDetail, fetchGameScreenshots } from '../../services/rawg';
+import { fetchGameDetail, fetchGameScreenshots, fetchGamesByGenre } from '../../services/rawg';
 import { useShelf } from '../../context/ShelfContext';
 import { useAuth  } from '../../context/AuthContext';
 import StatusBadge from '../../components/StatusBadge/StatusBadge';
+import GameCard    from '../../components/GameCard/GameCard';
 import Loader      from '../../components/Loader/Loader';
 import './GameDetail.css';
 
@@ -15,14 +16,15 @@ const STATUSES = [
 ];
 
 const GameDetail = () => {
-  const { id }                                    = useParams();
-  const { user }                                  = useAuth();
+  const { id }                                         = useParams();
+  const { user }                                       = useAuth();
   const { addToShelf, removeFromShelf, getGameStatus } = useShelf();
 
-  const [game,        setGame]        = useState(null);
-  const [screenshots, setScreenshots] = useState([]);
-  const [loading,     setLoading]     = useState(true);
-  const [activeShot,  setActiveShot]  = useState(null);
+  const [game,         setGame]         = useState(null);
+  const [screenshots,  setScreenshots]  = useState([]);
+  const [similarGames, setSimilarGames] = useState([]);
+  const [loading,      setLoading]      = useState(true);
+  const [activeShot,   setActiveShot]   = useState(null);
 
   const status = getGameStatus(id);
 
@@ -30,6 +32,7 @@ const GameDetail = () => {
     window.scrollTo(0, 0);
     const load = async () => {
       setLoading(true);
+      setSimilarGames([]);
       try {
         const [gameData, shotData] = await Promise.all([
           fetchGameDetail(id),
@@ -38,6 +41,18 @@ const GameDetail = () => {
         setGame(gameData);
         setScreenshots(shotData.results || []);
         setActiveShot(shotData.results?.[0]?.image ?? null);
+
+        
+        if (gameData.genres?.length > 0) {
+          try {
+            const genreSlug   = gameData.genres[0].slug;
+            const similarData = await fetchGamesByGenre(genreSlug, id);
+            const filtered    = (similarData.results || [])
+              .filter((g) => String(g.id) !== String(id))
+              .slice(0, 6);
+            setSimilarGames(filtered);
+          } catch { /* non-critical */ }
+        }
       } catch (err) {
         console.error(err);
       } finally {
@@ -64,62 +79,43 @@ const GameDetail = () => {
 
   return (
     <div className="detail-page fade-in">
-
-      {/* Hero */}
-      <div
-        className="detail-hero"
-        style={{ backgroundImage: `url(${game.background_image})` }}
-      >
+      <div className="detail-hero" style={{ backgroundImage: `url(${game.background_image})` }}>
         <div className="detail-hero__overlay" />
         <div className="detail-hero__content page-container">
           <Link to="/" className="detail-back">← Back</Link>
           <h1 className="detail-title font-display">{game.name}</h1>
-
           <div className="detail-meta-row">
             {game.metacritic && (
               <span className={`mc-badge mc-badge--${metacriticClass}`}>{game.metacritic} MC</span>
             )}
-            {game.rating > 0 && (
-              <span className="detail-rating">★ {game.rating.toFixed(1)}</span>
-            )}
+            {game.rating > 0 && <span className="detail-rating">★ {game.rating.toFixed(1)}</span>}
             {game.released && (
               <span className="detail-released">
-                {new Date(game.released).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
+                {new Date(game.released).toLocaleDateString('en-US', { year:'numeric', month:'short', day:'numeric' })}
               </span>
             )}
           </div>
-
-          {/* Genres */}
           <div className="detail-genres">
-            {game.genres?.map((g) => (
-              <span key={g.id} className="genre-tag">{g.name}</span>
-            ))}
+            {game.genres?.map((g) => <span key={g.id} className="genre-tag">{g.name}</span>)}
           </div>
         </div>
       </div>
 
-      {/* Body */}
       <div className="page-container detail-body">
         <div className="detail-left">
-
-          {/* Description */}
           {game.description_raw && (
             <section className="detail-section">
               <h2 className="detail-section__title font-display">About</h2>
               <p className="detail-description">
-                {game.description_raw.slice(0, 800)}
-                {game.description_raw.length > 800 && '…'}
+                {game.description_raw.slice(0, 800)}{game.description_raw.length > 800 && '…'}
               </p>
             </section>
           )}
 
-          {/* Screenshots */}
           {screenshots.length > 0 && (
             <section className="detail-section">
               <h2 className="detail-section__title font-display">Screenshots</h2>
-              <div className="screenshots-main">
-                <img src={activeShot} alt="Screenshot" />
-              </div>
+              <div className="screenshots-main"><img src={activeShot} alt="Screenshot" /></div>
               <div className="screenshots-thumbs">
                 {screenshots.map((s) => (
                   <button
@@ -133,12 +129,20 @@ const GameDetail = () => {
               </div>
             </section>
           )}
+
+          {similarGames.length > 0 && (
+            <section className="detail-section">
+              <h2 className="detail-section__title font-display">
+                More {game.genres?.[0]?.name ?? 'Like This'}
+              </h2>
+              <div className="similar-games-grid">
+                {similarGames.map((g) => <GameCard key={g.id} game={g} />)}
+              </div>
+            </section>
+          )}
         </div>
 
-        {/* Sidebar */}
         <aside className="detail-sidebar">
-
-          {/* Status panel */}
           <div className="detail-panel">
             <h3 className="detail-panel__title font-display">My Status</h3>
             {status && <StatusBadge status={status} className="current-status-badge" />}
@@ -156,44 +160,20 @@ const GameDetail = () => {
                 ))}
               </div>
             ) : (
-              <p className="detail-login-hint">
-                <Link to="/login">Sign in</Link> to track this game
-              </p>
+              <p className="detail-login-hint"><Link to="/login">Sign in</Link> to track this game</p>
             )}
           </div>
 
-          {/* Game info */}
           <div className="detail-panel">
             <h3 className="detail-panel__title font-display">Details</h3>
             <dl className="detail-dl">
-              {game.developers?.length > 0 && (
-                <>
-                  <dt>Developer</dt>
-                  <dd>{game.developers.map((d) => d.name).join(', ')}</dd>
-                </>
-              )}
-              {game.publishers?.length > 0 && (
-                <>
-                  <dt>Publisher</dt>
-                  <dd>{game.publishers.map((p) => p.name).join(', ')}</dd>
-                </>
-              )}
-              {game.playtime > 0 && (
-                <>
-                  <dt>Avg playtime</dt>
-                  <dd>{game.playtime}h</dd>
-                </>
-              )}
-              {game.platforms?.length > 0 && (
-                <>
-                  <dt>Platforms</dt>
-                  <dd>{game.platforms.map((p) => p.platform.name).join(', ')}</dd>
-                </>
-              )}
+              {game.developers?.length > 0 && (<><dt>Developer</dt><dd>{game.developers.map((d) => d.name).join(', ')}</dd></>)}
+              {game.publishers?.length > 0 && (<><dt>Publisher</dt><dd>{game.publishers.map((p) => p.name).join(', ')}</dd></>)}
+              {game.playtime > 0           && (<><dt>Avg playtime</dt><dd>{game.playtime}h</dd></>)}
+              {game.platforms?.length > 0  && (<><dt>Platforms</dt><dd>{game.platforms.map((p) => p.platform.name).join(', ')}</dd></>)}
             </dl>
           </div>
 
-          {/* ESRB */}
           {game.esrb_rating && (
             <div className="detail-panel detail-panel--esrb">
               <span className="esrb-rating">{game.esrb_rating.name}</span>

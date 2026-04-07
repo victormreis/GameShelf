@@ -1,0 +1,111 @@
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  /* Backgrounds */
+  --bg-primary:   #080b12;
+  --bg-secondary: #0e1320;
+  --bg-card:      #111827;
+  --bg-card-2:    #161f30;
+  --bg-nav:       rgba(8, 11, 18, 0.92);
+
+  /* Accents */
+  --accent:        #6d28d9;
+  --accent-light:  #8b5cf6;
+  --accent-bright: #a78bfa;
+  --accent-glow:   rgba(109, 40, 217, 0.25);
+  --cyan:          #0891b2;
+  --cyan-light:    #22d3ee;
+  --cyan-glow:     rgba(8, 145, 178, 0.2);
+
+  /* Status colors */
+  --playing:   #7c3aed;
+  --completed: #059669;
+  --wishlist:  #0891b2;
+  --dropped:   #dc2626;
+
+  /* Text */
+  --text-primary:   #e8eaf0;
+  --text-secondary: #8b95a8;
+  --text-muted:     #4b5563;
+
+  /* Borders */
+  --border:       #1e2a3f;
+  --border-light: #2d3f5c;
+
+  /* Misc */
+  --radius:    12px;
+  --radius-sm: 8px;
+  --radius-xs: 6px;
+  --shadow:    0 4px 24px rgba(0, 0, 0, 0.5);
+  --transition: all 0.18s ease;
+
+  /* Scan-line overlay opacity */
+  --scanline-opacity: 0.025;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  line-height: 1.6;
+  /* subtle noise texture */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+}
+
+a { text-decoration: none; color: inherit; }
+button { cursor: pointer; font-family: inherit; }
+input, select { font-family: inherit; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--bg-primary); }
+::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+/* Layout */
+.page-container {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+/* Shared genre tag */
+.genre-tag {
+  font-size: 0.7rem;
+  padding: 0.18rem 0.55rem;
+  background: rgba(109, 40, 217, 0.12);
+  border: 1px solid rgba(109, 40, 217, 0.25);
+  border-radius: 20px;
+  color: var(--accent-bright);
+  font-weight: 500;
+  letter-spacing: 0.3px;
+}
+
+.game-rating {
+  font-size: 0.78rem;
+  color: #f59e0b;
+  margin-left: auto;
+  font-weight: 500;
+}
+
+/* Display font helper */
+.font-display {
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+/* Fade-in animation */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade-in { animation: fadeIn 0.3s ease forwards; }

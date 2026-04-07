@@ -1,0 +1,144 @@
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  padding: 2rem;
+}
+
+/* Grid */
+.login-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 52px 52px;
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+  opacity: 0.35;
+}
+
+/* Glow orbs */
+.login-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  pointer-events: none;
+}
+.login-orb--purple {
+  width: 520px; height: 520px;
+  background: rgba(109, 40, 217, 0.18);
+  top: -120px; left: -80px;
+}
+.login-orb--cyan {
+  width: 380px; height: 380px;
+  background: rgba(8, 145, 178, 0.14);
+  bottom: -80px; right: -60px;
+}
+
+/* Card */
+.login-card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 430px;
+  width: 100%;
+  padding: 2.8rem 2.4rem;
+  background: rgba(14, 19, 32, 0.85);
+  border: 1px solid var(--border-light);
+  border-radius: 20px;
+  backdrop-filter: blur(24px);
+  box-shadow: 0 32px 80px rgba(0,0,0,0.5);
+  animation: fadeIn 0.45s ease forwards;
+}
+
+/* Logo */
+.login-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+}
+.login-logo__hex {
+  font-size: 1.6rem;
+  color: var(--accent-bright);
+}
+.login-logo__text {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  color: var(--text-primary);
+}
+.login-logo__text span { color: var(--accent-bright); }
+
+.login-title {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.5px;
+  color: var(--text-primary);
+  margin-bottom: 0.8rem;
+}
+.login-sub {
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  line-height: 1.65;
+  margin-bottom: 1.8rem;
+}
+
+/* Feature pills */
+.login-features {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 2rem;
+}
+.login-feature {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.8rem;
+  background: rgba(109,40,217,0.1);
+  border: 1px solid rgba(109,40,217,0.22);
+  border-radius: 20px;
+  font-size: 0.8rem;
+  color: var(--accent-bright);
+  font-weight: 500;
+}
+.login-feature__icon { font-size: 0.78rem; }
+
+/* Google button */
+.btn-google {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.82rem 1.4rem;
+  background: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: #1f2937;
+  font-size: 0.95rem;
+  font-weight: 600;
+  justify-content: center;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  margin-bottom: 1rem;
+}
+.btn-google:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+}
+.btn-google:active { transform: translateY(0); }
+
+.login-disclaimer {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
